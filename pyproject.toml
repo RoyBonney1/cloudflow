@@ -7,7 +7,12 @@ name = "cloudflow"
 version = "0.1.0"
 description = "Personal finance intelligence platform for transaction ingestion and spending analysis"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "SQLAlchemy>=2.0,<3",
+    "psycopg[binary]>=3,<4",
+    "alembic>=1.13,<2",
+    "python-dotenv>=1,<2",
+]
 
 [project.optional-dependencies]
 dev = [
