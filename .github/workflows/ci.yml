@@ -13,6 +13,21 @@ jobs:
   checks:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cloudflow_test_app
+          POSTGRES_DB: cloudflow_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U cloudflow_test_app -d cloudflow_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,6 +41,11 @@ jobs:
         run: python -m pip install -e ".[dev]"
 
       - name: Run tests
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: ${{ job.services.postgres.ports[5432] }}
+          TEST_DB_NAME: cloudflow_test
+          TEST_DB_USER: cloudflow_test_app
         run: python -m pytest -v
 
       - name: Run linting

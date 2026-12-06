@@ -36,10 +36,10 @@ After implementing changes:
 
 ## Current milestone
 
-M1: Local CSV parsing, transaction normalization, and validation using synthetic financial data.
+M2: PostgreSQL transaction storage, migrations, and integration testing using synthetic financial data.
 
 - Use synthetic financial data for development and tests.
 - Keep ingestion design open to multiple sources. Keep source-specific parsing and mapping at the ingestion boundary, with a shared normalized transaction format and validation rules. Plaid synchronization belongs to a future milestone.
-- Defer uploads, cloud integration, asynchronous processing, database storage, authentication, user data isolation, analytics, and the frontend to later milestones.
+- Defer uploads, cloud integration, asynchronous processing, authentication, user data isolation, analytics, and the frontend to later milestones.
 
-Do not proceed beyond M1 without explicit approval.
+Do not proceed beyond M2 without explicit approval.
