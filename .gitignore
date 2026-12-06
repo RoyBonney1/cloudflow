@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Testing and linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Build artifacts
+*.egg-info/
+build/
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Editor settings
+.vscode/
