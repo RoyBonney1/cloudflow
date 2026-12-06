@@ -36,6 +36,10 @@ After implementing changes:
 
 ## Current milestone
 
-M0: Project initialization.
+M1: Local CSV parsing, transaction normalization, and validation using synthetic financial data.
 
-Do not proceed to M1 without explicit approval.
+- Use synthetic financial data for development and tests.
+- Keep ingestion design open to multiple sources. Keep source-specific parsing and mapping at the ingestion boundary, with a shared normalized transaction format and validation rules. Plaid synchronization belongs to a future milestone.
+- Defer uploads, cloud integration, asynchronous processing, database storage, authentication, user data isolation, analytics, and the frontend to later milestones.
+
+Do not proceed beyond M1 without explicit approval.

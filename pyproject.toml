@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cloudflow"
 version = "0.1.0"
-description = "Asynchronous financial data processing platform"
+description = "Personal finance intelligence platform for transaction ingestion and spending analysis"
 requires-python = ">=3.12"
 dependencies = []
 
