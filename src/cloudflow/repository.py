@@ -1,15 +1,12 @@
 from collections.abc import Iterable
 from dataclasses import asdict
-from decimal import Context, Decimal
 
 from sqlalchemy import insert, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from cloudflow.db_models import TransactionRecord
 from cloudflow.models import Transaction
-
-_AMOUNT_LIMIT = Decimal("10000000000000000")
-_CENT = Decimal("0.01")
+from cloudflow.money import validate_amount
 
 
 class TransactionRepository:
@@ -19,11 +16,7 @@ class TransactionRepository:
     def store(self, transactions: Iterable[Transaction]) -> None:
         records = []
         for transaction in transactions:
-            amount = transaction.amount
-            if not amount.is_finite() or amount.copy_abs() >= _AMOUNT_LIMIT:
-                raise ValueError("amount must be finite and within the NUMERIC(18, 2) range")
-            if amount != amount.quantize(_CENT, context=Context(prec=19)):
-                raise ValueError("amount cannot have fractional cents")
+            validate_amount(transaction.amount)
             records.append(asdict(transaction))
 
         if records:
