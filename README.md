@@ -64,6 +64,32 @@ To revert the initial migration, run `python -m alembic downgrade base`. This dr
 
 `TransactionRepository` takes the session factory returned by `make_session_factory(make_engine())`. Its `store` method writes a batch atomically, and `list_by_account` returns domain transactions filtered by account ID and ordered by date and transaction ID. Account filtering is a query feature. Authorization is deferred to a later milestone. Storage preserves distinct UUIDs and rejects non-finite amounts, amounts outside `NUMERIC(18, 2)`, and amounts with nonzero fractional cents.
 
+
+## REST API
+
+After configuring the development database and applying the Alembic migration, start the API from the repository root.
+
+```powershell
+python -m uvicorn cloudflow.api:app --reload
+```
+
+Open Swagger UI at `http://127.0.0.1:8000/docs`. Use synthetic data and keep the server on localhost. M3 has no authentication, so an account ID filters a query but does not grant or restrict access.
+
+| Endpoint | Successful response |
+| --- | --- |
+| `GET /health` | `200` with `{"status":"ok"}`. This checks API liveness. |
+| `POST /accounts/{account_id}/transactions/import` | `200` with `account_id`, `accepted_count`, `rejected_count`, and `errors`. Each error contains a CSV record number and a validation message. Valid rows are stored in one transaction. |
+| `GET /accounts/{account_id}/transactions` | `200` with a JSON list ordered by date and transaction ID. Amounts are strings and accounts with no stored transactions return an empty list. |
+
+Send the CSV as a multipart field named `file`. It must be UTF-8 and no larger than 5 MiB (5,242,880 bytes). The size check applies to the file after multipart parsing. Invalid CSV structure or encoding returns `400` and aborts the import. Oversized files return `413`, missing or invalid file fields return `422`, and database failures return `503`. Row-level errors omit submitted values. Reimporting a CSV creates new transactions.
+
+```powershell
+curl.exe http://127.0.0.1:8000/health
+curl.exe -X POST -F "file=@tests/data/invalid.csv;type=text/csv" http://127.0.0.1:8000/accounts/synthetic-demo/transactions/import
+curl.exe http://127.0.0.1:8000/accounts/synthetic-demo/transactions
+```
+
+In Swagger UI, expand the import endpoint and select **Try it out**. Enter `synthetic-demo` for `account_id`, choose `tests/data/invalid.csv`, and select **Execute**. The response should report three accepted and two rejected rows. Use the GET endpoint with the same account ID to see the accepted rows and their string amounts.
 ## Testing
 
 For PostgreSQL integration tests, uncomment and fill in the dedicated TEST_DB_* settings in the sample configuration. The test database name must end in _test and differ from DB_NAME. The tests apply migrations to the dedicated database and clean up their synthetic rows. Without TEST_DB_NAME, PostgreSQL integration tests are skipped. A configured but unreachable database fails the integration tests.
@@ -80,6 +106,6 @@ python -m ruff check .
 
 ## Project status
 
-M1 covers local CSV parsing, transaction normalization, and validation. M2 adds PostgreSQL transaction storage, migrations, and integration tests. Development and tests use synthetic financial data. CSV uploads, Plaid synchronization, and the other roadmap features are planned for later milestones.
+M1 covers local CSV parsing, transaction normalization, and validation. M2 adds PostgreSQL transaction storage, migrations, and integration tests. M3 adds a synchronous REST API for CSV uploads and account-specific retrieval. Development and tests use synthetic financial data. Plaid synchronization and the other roadmap features are planned for later milestones.
 
 Future ingestion components should accommodate multiple sources. Keep source-specific parsing and field mapping at the ingestion boundary so CSV statements and future Plaid transactions can use the same normalized transaction format and validation rules.

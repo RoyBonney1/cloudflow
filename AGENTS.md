@@ -36,10 +36,10 @@ After implementing changes:
 
 ## Current milestone
 
-M2: PostgreSQL transaction storage, migrations, and integration testing using synthetic financial data.
+M3 adds a synchronous FastAPI API for CSV uploads and account-specific transaction retrieval.
 
 - Use synthetic financial data for development and tests.
 - Keep ingestion design open to multiple sources. Keep source-specific parsing and mapping at the ingestion boundary, with a shared normalized transaction format and validation rules. Plaid synchronization belongs to a future milestone.
-- Defer uploads, cloud integration, asynchronous processing, authentication, user data isolation, analytics, and the frontend to later milestones.
+- Defer cloud integration, asynchronous processing, authentication, user data isolation, analytics, and the frontend to later milestones.
 
-Do not proceed beyond M2 without explicit approval.
+Do not proceed beyond M3 without explicit approval.

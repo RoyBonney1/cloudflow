@@ -9,10 +9,12 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from dotenv import load_dotenv
+from fastapi.testclient import TestClient
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
+from cloudflow import api
 from cloudflow.database import database_url, make_engine, make_session_factory
 from cloudflow.db_models import TransactionRecord
 from cloudflow.models import Transaction
@@ -114,3 +116,27 @@ def test_reject_development_database_for_integration(monkeypatch):
 
     with pytest.raises(ValueError, match="separate database"):
         database_url(testing=True)
+
+def test_api_round_trip_with_postgresql(engine, repository, transaction, monkeypatch):
+    monkeypatch.setattr(api, "make_engine", lambda: engine)
+    path = f"/accounts/{transaction.account_id}/transactions"
+    content = (
+        "date,description,amount,currency\n"
+        "2026-12-05,Synthetic purchase,-15.49,USD\n"
+        "2026-12-05,Synthetic fractional amount,0.001,USD\n"
+    )
+
+    with TestClient(api.app) as client:
+        imported = client.post(
+            path + "/import", files={"file": ("synthetic.csv", content, "text/csv")}
+        )
+        retrieved = client.get(path)
+
+    assert imported.status_code == 200
+    assert imported.json()["accepted_count"] == 1
+    assert imported.json()["rejected_count"] == 1
+    assert retrieved.status_code == 200
+    record, = retrieved.json()
+    stored, = repository.list_by_account(transaction.account_id)
+    assert record["transaction_id"] == str(stored.transaction_id)
+    assert record["amount"] == "-15.49"
